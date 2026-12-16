@@ -1,78 +1,60 @@
 import { Link } from "react-router-dom"
-import { useState, useEffect } from "react";
-
+import { useEffect, useState } from "react";
 
 export default function Navbar() {
-    
     const [scrolled, setScrolled] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
 
     useEffect(() => {
-        const handleScroll = () => {
-            setScrolled(window.scrollY > 50);
-        };
-    
+        const handleScroll = () => setScrolled(window.scrollY > 50);
 
         window.addEventListener("scroll", handleScroll);
-    
-        return () => {
-            window.removeEventListener("scroll", handleScroll);
-        };
-    },[]);
 
+        return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
 
     return (
-
-        <nav className="w-full flex justify-center fixed top-2 z-10 transition-all duration-300">
-            <div className={`flex justify-around items-center shadow-lg w-1/2 rounded-full p-2 transition-all duration-500 ${scrolled ? "bg-white shadow-lg text-gray-900": "bg-transparent"}`}>
-                <a href="/" className="text-2xl font-bold">
+        <nav className="fixed top-2 left-0 z-50 flex w-full justify-center px-4 transition-all duration-300">
+            <div className={`relative flex w-full max-w-5xl items-center justify-between rounded-full px-4 py-2 shadow-lg transition-all duration-500 md:px-5 ${scrolled || menuOpen ? "bg-white text-gray-900" : "bg-white/90 text-gray-900 md:bg-transparent"}`}>
+                <Link to="/" className="shrink-0 text-xl font-bold md:text-2xl" onClick={() => setMenuOpen(false)}>
                     <span className="text-primary">Lingua</span><span className="text-secondary">Learn</span>
-                </a>
+                </Link>
 
-                <div className="flex items-center justify-center">
-                    <a href="/">Languages</a>
-                    <a href="/" className="mx-2">FAQs</a>
-                    <a href="/">Pricing</a>
+                <div className="hidden items-center justify-center gap-6 lg:flex">
+                    <Link to="/" className="hover:text-primary">Languages</Link>
+                    <a href="#how-it-works" className="hover:text-primary">How It Works</a>
+                    <a href="#pricing" className="hover:text-primary">Pricing</a>
                 </div>
 
-                <div className='flex items-center'>
-                    <Link to="/auth" className='py-2 px-3 bg-secondary rounded shadow-sm text-white'>Login</Link>
-                    <Link to="/auth" className='btn ml-4 ml-4 btn-primary'>SignUp</Link>
+                <div className="hidden items-center gap-3 md:flex">
+                    <Link to="/auth" className="rounded px-3 py-2 text-sm font-medium hover:text-primary">Login</Link>
+                    <Link to="/auth?mode=signup" className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700">Sign Up</Link>
                 </div>
-                
 
+                <button
+                    type="button"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 md:hidden"
+                    aria-label="Toggle navigation menu"
+                    aria-expanded={menuOpen}
+                    onClick={() => setMenuOpen((open) => !open)}
+                >
+                    <span className="relative block h-4 w-5">
+                        <span className={`absolute left-0 top-1 h-0.5 w-5 bg-text transition-transform ${menuOpen ? "translate-y-1 rotate-45" : ""}`} />
+                        <span className={`absolute bottom-1 left-0 h-0.5 w-5 bg-text transition-transform ${menuOpen ? "-translate-y-1 -rotate-45" : ""}`} />
+                    </span>
+                </button>
+
+                {menuOpen && (
+                    <div className="absolute left-0 right-0 top-[calc(100%+0.5rem)] rounded-lg border border-slate-200 bg-white p-3 shadow-xl md:hidden">
+                        <div className="flex flex-col">
+                            <Link to="/" className="rounded-md px-3 py-2.5 hover:bg-slate-50" onClick={() => setMenuOpen(false)}>Languages</Link>
+                            <a href="#how-it-works" className="rounded-md px-3 py-2.5 hover:bg-slate-50" onClick={() => setMenuOpen(false)}>How It Works</a>
+                            <a href="#pricing" className="rounded-md px-3 py-2.5 hover:bg-slate-50" onClick={() => setMenuOpen(false)}>Pricing</a>
+                            <Link to="/auth?mode=signup" className="mt-2 rounded-md bg-primary px-3 py-2.5 text-center font-medium text-white" onClick={() => setMenuOpen(false)}>Login / Sign Up</Link>
+                        </div>
+                    </div>
+                )}
             </div>
-
-            <br />
-            <br />
-            <hr />
-            <br />
-            <br />
         </nav>
-
-        // <nav className="bg-white border-b border-slate-200 w-1/2 border-orange-700 m-auto p-8">
-        //    <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between border-blue-700">
-
-        //     {/* logo */}
-        //     <a href="/" className="text-2xl font-bold">
-        //         <span className="text-primary">Lingua</span><span className="text-secondary">Learn</span>
-        //     </a>
-
-        //     {/* navigation links */}
-        //     <div className="hidden md:flex items-center gap-8">
-        //         <Link href="/" className="text-text hover:text-primary">Home</Link>
-        //         <Link href="/" className="text-text hover:text-primary">Languages</Link>
-        //         <Link href="/" className="text-text hover:text-primary">How It Works</Link>
-        //         <Link href="/" className="text-text hover:text-primary">Pricing</Link>
-        //     </div>
-
-        //     {/* buttons */}
-        //     <div className="flex items-center gap-3">
-        //         <button to="/register" className="hidden sm:block text-text hover:text-primary">Log In</button>
-        //         <button className="bg-primary hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium">Get Started</button>
-        //     </div>
-
-        //    </div>
-
-        // </nav>
     )
 }

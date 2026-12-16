@@ -7,13 +7,22 @@ const LanguageSelection = () => {
                     <p className="text-muted mt-3">Tell us what you already speak and what you want to learn.</p>
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-6">
-                    <div className="border border-slate-200 rounded-2xl p-6">
-                        <p className="text-muted mb-3">I understand</p>
-                        <select name="" id="" className="w-full border border-slate-300 rounded-lg p-3">
-                            <option value="">English</option>
-                            <option value="">French</option>
-                            <option value="">Spanish</option>
+                <div className="grid gap-6 md:grid-cols-2">
+                    <div className="rounded-2xl border border-slate-200 p-5 sm:p-6">
+                        <label htmlFor="known-language" className="mb-3 block text-muted">I understand</label>
+                        <select id="known-language" name="known-language" className="w-full rounded-lg border border-slate-300 bg-white p-3">
+                            <option value="english">English</option>
+                            <option value="french">French</option>
+                            <option value="spanish">Spanish</option>
+                        </select>
+                    </div>
+
+                    <div className="rounded-2xl border border-slate-200 p-5 sm:p-6">
+                        <label htmlFor="learning-language" className="mb-3 block text-muted">I want to learn</label>
+                        <select id="learning-language" name="learning-language" className="w-full rounded-lg border border-slate-300 bg-white p-3">
+                            <option value="spanish">Spanish</option>
+                            <option value="french">French</option>
+                            <option value="english">English</option>
                         </select>
                     </div>
                 </div>

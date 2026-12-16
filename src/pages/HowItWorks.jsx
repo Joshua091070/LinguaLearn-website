@@ -1,6 +1,6 @@
 const HowItWorks = () => {
     return ( 
-        <section className="py-20 bg-background">
+        <section id="how-it-works" className="scroll-mt-24 py-16 bg-background sm:py-20">
             <div className="max-w-7xl mx-auto px-6">
                 <div className="text-center mb-12">
                     <h2 className="text-3xl font-bold text-text">How LinguaLearn Works</h2>

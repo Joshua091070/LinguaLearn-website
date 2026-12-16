@@ -1,27 +1,24 @@
 import heroImage from "../assets/heroimage.png"
 
 const Hero = () => {
-    return ( 
-        <section className="bg-background-min-h[650px] bg-white relative z-100">
-
-
-            <div classname="absolute right-0 top-0 h-full w-[65%] hidden md:block">
-                <img src={heroImage} alt="people learning language" className="h-full w-full object-cover object-right" />
+    return (
+        <section className="relative isolate min-h-screen overflow-hidden bg-white">
+            <div className="absolute inset-0">
+                <img src={heroImage} alt="People learning a language" className="h-full w-full object-cover object-[68%_center] sm:object-center" />
             </div>
-            {/* <div className="absolute inset-0 bg-gradient-to-r from-white via-white/95 to-transparent max-w-7xl mx-auto py-10 px-8 grid md:grid-cols-2 gap-12 items-center"> */}
-            <div className="absolute inset-0 max-w-7xl mx-auto py-10 px-8 grid md:grid-cols-2 gap-12 items-center">
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-white/95 via-white/80 to-white/20 sm:bg-gradient-to-r sm:from-white sm:via-white/90 sm:to-transparent" />
 
-                {/* left */}
-                <div>
-                    <span className="inline-block bg-blue-100 text-primary px-4 py-2 rounded-full text-sm font-medium mb-6">Learn Without Limits</span>
-                    <h1 className="text-5xl md:text-5xl font-bold text-text leading-tight">Learn a New Language. <span className="text-secondary font-semibold">{" "}Connect With The World.</span></h1>
+            <div className="relative z-10 mx-auto grid min-h-screen max-w-7xl items-center px-5 py-24 sm:px-8 md:grid-cols-2 md:gap-12 md:py-20">
+                <div className="max-w-2xl">
+                    <span className="mb-6 inline-block rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-primary">Learn Without Limits</span>
+                    <h1 className="text-4xl font-bold leading-tight text-text sm:text-5xl">Learn a New Language. <span className="font-semibold text-secondary">Connect With The World.</span></h1>
 
-                    <p className="text-muted text-lg mt-6 max-w-xl">Learn languages through interactive lessons, conversations and personalized practice.</p>
+                    <p className="mt-6 max-w-xl text-base text-muted sm:text-lg">Learn languages through interactive lessons, conversations and personalized practice.</p>
 
-                    <div className="flex flex-wrap gap-4 mt-8">
-                        <button className="bg-secondary border hover:bg-transparent hover:text-gray-900 hover:border-slate-300 text-white px-6 py-3 rounded font-medium transition-all duration-500">Start Learning</button>
+                    <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                        <button className="rounded border border-secondary bg-secondary px-6 py-3 font-medium text-white transition-all duration-500 hover:border-slate-300 hover:bg-transparent hover:text-gray-900">Start Learning</button>
 
-                        <button className="border border-slate-300 text-text px-6 py-3 rounded font-medium hover:bg-white">Explore Languages</button>
+                        <button className="rounded border border-slate-300 px-6 py-3 font-medium text-text hover:bg-white">Explore Languages</button>
                     </div>
                 </div>
 

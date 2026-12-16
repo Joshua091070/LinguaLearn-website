@@ -1,8 +1,11 @@
-import { useState } from "react"
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { registerUser } from "../services/api";
 
 const Auth = () => {
 
-  const [isLogin, setIsLogin] = useState(true);
+  const [searchParams] = useSearchParams();
+  const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
   const [showPassword, setShowPassword] = useState(false);
 
   return (
@@ -45,7 +48,7 @@ const Auth = () => {
 
     {/* right section */}
     <div className="w-full lg:w-1/2 flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-md pt-16">
 
         {/* mobile logo */}
         <h1 className="lg:hidden text-3xl font-bold text-indigo-700 mb-12">Learn<span className="text-purple-600">Learn</span></h1>
