@@ -175,7 +175,12 @@ const Auth = () => {
         {/* google button */}
         <button className="w-full border border-gray-200 py-3 rounded-xl flex items-center justify-center gap-3 hover:bg-gray-50 transition"><span className="font-bold text-lg text-blue-600">G</span><span className="font-bold text-lg text-blue-700">Continue with Google</span></button>
         <p className="text-center text-sm text-gray-500 mt-8">{isLogin ? "Don't have an account?" : "Already have an account?"}
-          <button className="text-indigo-600 font-semibold mt-1" >{isLogin ? "Sign Up" : "Sign In"}</button>
+
+
+
+          <button type="button" onClick={() => setIsLogin(!isLogin)} className="text-indigo-600 font-semibold ml-2" >
+            {isLogin ? "Sign Up" : "Sign In"}
+          </button>
         </p>
       </div>
     </div>
