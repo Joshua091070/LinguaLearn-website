@@ -1,8 +1,51 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { registerUser } from "../services/api";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { registerUser, loginUser } from "../services/api";
 
 const Auth = () => {
+
+  const navigate = useNavigate();
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    setError("");
+    setLoading(true);
+
+    try {
+      if (isLogin) {
+        await loginUser(formData.email, formData.password);
+      } else {
+        await registerUser(
+          formData.name,
+          formData.email,
+          formData.password
+        );
+      }
+
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
@@ -51,7 +94,7 @@ const Auth = () => {
       <div className="w-full max-w-md pt-16">
 
         {/* mobile logo */}
-        <h1 className="lg:hidden text-3xl font-bold text-indigo-700 mb-12">Learn<span className="text-purple-600">Learn</span></h1>
+        <h1 className="lg:hidden text-3xl font-bold text-indigo-700 mb-12">Lingua<span className="text-purple-600">Learn</span></h1>
 
         <div className="mb-8">
           <h2 className="text-3xl font-bold text-gray-900">
@@ -72,18 +115,19 @@ const Auth = () => {
 
 
         {/* form */}
-        <form action="" className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
 
-          {isLogin && (
+          {!isLogin && (
             <div>
               <label className="block text-sm font-medium mb-2">Full Name</label>
-              <input type="text" placeholder="Enter your full name" className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
+              <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Enter your full name" required className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"/>
             </div>
           )}
 
           <div>
             <label htmlFor="" className="block text-sm font-medium mb-2">Email Address</label>
-            <input type="email" placeholder="you@example.com" className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
+              <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required className="w-full border border-gray-200 rounded-xl px-4 py-3 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100"/>
+            
           </div>
 
           <div>
@@ -94,7 +138,7 @@ const Auth = () => {
               )}
             </div>
             <div className="relative">
-              <input type={showPassword ? "text": "password"} placeholder="Enter your password" className="w-full border border-gray-200 rounded-xl px-4 py-3 pr-20 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
+              <input type={showPassword ? "text" : "password"} name="password" value={formData.password} onChange={handleChange} placeholder="Enter your password" required className="w-full border border-gray-200 rounded-xl px-4 py-3 pr-20 outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100" />
               <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-3 text-sm text-indigo-600">{showPassword ? "hide" : "show"}</button>
             </div>
           </div>
@@ -106,9 +150,17 @@ const Auth = () => {
             </div>
           )}
 
-          <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 5 rounded-xl shadow-lg shadow-indigo-200 transition">
-            {isLogin ? "Sign In" : "Create Account"}
-          </button>
+          {error && (
+            <p className="text-red-500 text-sm">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" disabled={loading} className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-semibold py-3 rounded-xl shadow-lg transition">
+            {loading ? "Please wait..."
+              : isLogin ? "Sign In"
+                : "Create Account"}
+</button>
 
         </form>
 
