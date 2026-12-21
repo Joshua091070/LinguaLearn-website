@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { registerUser, loginUser } from "../services/api";
+import { registerUser, loginUser } from "../services/authService";
 
 const Auth = () => {
 
