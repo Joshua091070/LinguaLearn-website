@@ -1,115 +1,57 @@
 
-const API_URL = import.meta.env.VITE_API_URL;
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
 
 let accessToken = null;
 
-// Store the access token in memory
-export function setAccessToken(token) {
+export const setAccessToken = (token) => {
   accessToken = token;
-}
+};
 
-// Make API requests
-export async function apiRequest(
-  endpoint,
-  { method = "GET", body, auth = false, retry = true } = {}
-) {
-  const headers = {
-    "Content-Type": "application/json",
-  };
-
-  if (auth && accessToken) {
-    headers.Authorization = `Bearer ${accessToken}`;
+api.interceptors.request.use((config) => {
+  if (accessToken) {
+    config.headers.Authorization = `Bearer ${accessToken}`;
   }
 
-  let response = await fetch(`${API_URL}${endpoint}`, {
-    method,
-    headers,
-    credentials: "include",
-    ...(body !== undefined
-      ? { body: JSON.stringify(body) }
-      : {}),
-  });
+  return config;
+});
 
-  // Refresh expired access token and retry once
-  if (response.status === 401 && auth && retry) {
-    const refreshed = await fetch(`${API_URL}/api/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const originalRequest = error.config;
 
-    if (refreshed.ok) {
-      const data = await refreshed.json();
-      setAccessToken(data.accessToken);
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url.includes("/api/auth/")
+    ) {
+      originalRequest._retry = true;
 
-      return apiRequest(endpoint, {
-        method,
-        body,
-        auth,
-        retry: false,
-      });
+      try {
+        const response = await api.post("/api/auth/refresh");
+
+        setAccessToken(response.data.accessToken);
+
+        originalRequest.headers.Authorization =
+          `Bearer ${response.data.accessToken}`;
+
+        return api(originalRequest);
+      } catch {
+        setAccessToken(null);
+        window.location.href = "/login";
+      }
     }
 
-    setAccessToken(null);
+    return Promise.reject(error);
   }
+);
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.error || `Request failed: ${response.status}`);
-  }
-
-  if (response.status === 204) return null;
-
-  return response.json();
-}
-
-// Register
-export async function registerUser(name, email, password) {
-  const data = await apiRequest("/api/auth/register", {
-    method: "POST",
-    body: { name, email, password },
-  });
-
-  setAccessToken(data.accessToken);
-  return data;
-}
-
-// Login
-export async function loginUser(email, password) {
-  const data = await apiRequest("/api/auth/login", {
-    method: "POST",
-    body: { email, password },
-  });
-
-  setAccessToken(data.accessToken);
-  return data;
-}
-
-// Logout
-export async function logoutUser() {
-  try {
-    await apiRequest("/api/auth/logout", {
-      method: "POST",
-      auth: true,
-    });
-  } finally {
-    setAccessToken(null);
-  }
-}
-
-// Load dashboard
-export function getDashboard() {
-  return apiRequest("/api/dashboard", { auth: true });
-}
-
-// Get available languages
-export function getLanguages() {
-  return apiRequest("/api/languages", { auth: true });
-}
-
-// Get courses
-export function getCourses(languagePairId) {
-  return apiRequest(
-    `/api/courses?languagePairId=${encodeURIComponent(languagePairId)}`,
-    { auth: true }
-  );
-}
+export default api;
